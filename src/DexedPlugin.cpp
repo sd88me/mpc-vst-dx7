@@ -167,6 +167,19 @@ public:
             // The engine state chose the bank and patch; the saved parameter values then win (they are the
             // project's edits, and some, such as operator on/off, are not part of the engine's state JSON).
             pushAllToEngine();
+            if (pendingVoiceOk_)   // the voice as saved (edits, a favourite) wins over the cart patch the state names
+            {
+                dx7_instance_t* d = (dx7_instance_t*)inst_;
+                lock_.lock();
+                for (int i = 0; i < MAX_VOICES; i++) if (d->voice_note[i] >= 0 && d->voices[i]) d->voices[i]->keyup();
+                memcpy(d->current_patch, pendingVoice_, DX7_PATCH_SIZE);
+                extract_patch_params(d);
+                d->lfo.reset(d->current_patch + 137);
+                lock_.unlock();
+                syncFromEngine();
+                displayDirty_.store(true);
+            }
+            pendingVoiceOk_ = false;
         }
     }
 
@@ -225,11 +238,34 @@ public:
         lock_.lock();
         int n = v2_get_param(inst_, "state", buf.data(), (int)buf.size());
         lock_.unlock();
-        if (n > 0 && n < (int)buf.size()) out.assign(buf.data(), buf.data() + n);
+        if (n > 0 && n < (int)buf.size())
+        {
+            out.assign(buf.data(), buf.data() + n);
+            // With a favourite selected, a trailer (JSON has no NUL): the whole voice, so the project reloads the favourite
+            // with its edits instead of the cart patch the state names. Other programs keep the parameters as the truth.
+            if (currentProgram() > 0)
+            {
+                static const char tag[] = "\0DXV1";   // 6 bytes with the NUL
+                out.insert(out.end(), tag, tag + kTagLen);
+                lock_.lock();
+                const uint8_t* cp = ((dx7_instance_t*)inst_)->current_patch;
+                out.insert(out.end(), cp, cp + DX7_PATCH_SIZE);
+                lock_.unlock();
+            }
+        }
     }
+    static constexpr size_t kTagLen = 6;
 
     void loadExtraState(const uint8_t* data, size_t size) override
     {
+        pendingVoiceOk_ = false;
+        const size_t trailer = kTagLen + DX7_PATCH_SIZE;
+        if (size > trailer && !memcmp(data + size - trailer, "\0DXV1", kTagLen))   // saved by 2.0.6+; older projects: JSON only
+        {
+            memcpy(pendingVoice_, data + size - DX7_PATCH_SIZE, DX7_PATCH_SIZE);
+            pendingVoiceOk_ = true;
+            size -= trailer;
+        }
         pendingState_.assign(reinterpret_cast<const char*>(data), size);   // applied in reset(), on the audio thread
         kbOpen_.store(false);
         kbDirty_.store(true);   // a project saved with the keyboard open restored kb_open = 1: push it closed
@@ -1010,6 +1046,8 @@ private:
     std::atomic<long long>* hostAt_ = nullptr;   // when the host last moved each parameter (ms)
     int presetCountdown_ = -1, presetTarget_ = 0;
     std::string pendingState_;
+    uint8_t pendingVoice_[DX7_PATCH_SIZE] = {};
+    bool pendingVoiceOk_ = false;
     EngineLock lock_;
     int16_t pcm_[N * 2] = {};
     int pcmPos_ = N;   // next unread frame of pcm_ (N = empty)

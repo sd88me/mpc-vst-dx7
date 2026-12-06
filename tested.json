@@ -39,5 +39,19 @@
   "firmware": "MPC OS 3.10.1",
   "date": "2026-11-18",
   "note": "Upgraded from 2.0.4 by the OpenMPC Plugin Manager (local zip): a favourite saved with +FAV before the upgrade was kept byte-identical. README backup and restore over SSH tried. Not tried after the upgrade: playing every page, project save and reload."
+ },
+ {
+  "version": "2.0.6",
+  "device": "Akai Force",
+  "firmware": "MPC OS 3.10.1",
+  "date": "2026-12-06",
+  "note": "A favourite saved with +FAV and picked from the PRESET menu came back with its saved Operator 2 level after saving and reloading the project. Pages other than ALGO and CARTS were not played."
+ },
+ {
+  "version": "2.0.6",
+  "device": "MPC Live III (Gen2)",
+  "firmware": "MPC OS 3.10.1",
+  "date": "2026-12-06",
+  "note": "A favourite saved with +FAV and picked from the PRESET menu came back with its saved Operator 2 level after saving and reloading the project. Pages other than ALGO and CARTS were not played."
  }
 ]
