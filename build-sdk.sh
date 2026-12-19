@@ -25,6 +25,11 @@ PY
   exit
 fi
 python3 "$SDK/tools/build.py" "$here" --no-ui
+# Sounds mode tile + Track Edit icon (MPC Plugin SDK 1.2, docs/plugin-images.md): browser_images/ -> Plugin Skins/browser_images/ (older SDK build.py does not copy them)
+if [ -d "$here/browser_images" ]; then
+  sk="$here/build/$(python3 -c 'import json,sys;m=json.load(open(sys.argv[1]));print(m["manufacturer"]+" - VST - "+m["name"])' "$here/plugin.json")/Plugin Skins"
+  mkdir -p "$sk/browser_images"; cp "$here"/browser_images/*.png "$sk/browser_images/"
+fi
 if [ "${1:-}" = test ]; then
   # a scratch plugin folder: the test's random parameter sweep presses +FAV, which writes favourites.dat next to the plugin
   scratch="$(mktemp -d)"; ln -s "$here/Content" "$scratch/Content"; trap 'rm -rf "$scratch"' EXIT
