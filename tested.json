@@ -53,5 +53,19 @@
   "firmware": "MPC OS 3.10.1",
   "date": "2026-12-06",
   "note": "A favourite saved with +FAV and picked from the PRESET menu came back with its saved Operator 2 level after saving and reloading the project. Pages other than ALGO and CARTS were not played."
+ },
+ {
+  "version": "2.0.7",
+  "device": "Akai Force",
+  "firmware": "MPC OS 3.10.1",
+  "date": "2026-12-20",
+  "note": "Icon-only release (Sounds mode tile and Track Edit icon): same plugin files as 2.0.6, tested on this device on 2026-12-06."
+ },
+ {
+  "version": "2.0.7",
+  "device": "MPC Live III (Gen2)",
+  "firmware": "MPC OS 3.10.1",
+  "date": "2026-12-20",
+  "note": "Icon-only release (Sounds mode tile and Track Edit icon): same plugin files as 2.0.6, tested on this device on 2026-12-06."
  }
 ]
